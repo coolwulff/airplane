@@ -18,7 +18,6 @@ CASES = [
 
 WANT = ('CHARS_PER_ROLL', 'TEACHER_IP', 'TEACHER_PORT', 'COIN_PER_KILL')
 
-
 def module_const(co, varname):
     """在模块级字节码里找 `varname = <const>` 的 STORE_NAME 前一个 LOAD_CONST。"""
     prev = None
@@ -31,7 +30,6 @@ def module_const(co, varname):
             if ins.opname not in ('EXTENDED_ARG',):
                 prev = getattr(ins, 'argval', None)
     return None
-
 
 def main():
     print('=' * 64)
