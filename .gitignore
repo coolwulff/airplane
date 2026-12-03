@@ -1,0 +1,33 @@
+# 编译产物与可执行文件
+*.exe
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+
+# 第三方依赖（可 npm install 恢复）
+node_modules/
+
+# 大压缩包与备份
+*.rar
+*.zip
+_backup_*/
+*.orig
+
+# 测试过程产物（截图/构建输出）
+_work2/fx_preview/
+_work2/out/
+*.log
+
+# 运行时生成/本地状态
+smoke_result.json
+guard_ai.log
+guard_ai.txt
+teacher_token.txt
+server.txt
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
