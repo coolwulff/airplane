@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教师控制台 · 飞行员打字棋</title>
+<style>
+:root {
+  --ink: #080f1c; --ink2: #0e1a2c; --line: rgba(140, 190, 255, .18);
+  --txt: #e9f1ff; --dim: #90a9c8; --brand: #38bdf8;
+  --red: #e34234; --green: #43b06a; --yellow: #f6be00; --blue: #0079c1;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%;
+  background: radial-gradient(ellipse at 50% 0%, #14243c, var(--ink) 60%);
+  color: var(--txt);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.title { font-size: 24px; font-weight: 800; }
+.title span { color: #ffd166; }
+.sub { font-size: 12px; color: var(--dim); letter-spacing: 2px; font-family: ui-monospace, monospace; }
+
+.card {
+  border-radius: 16px; padding: 18px 20px;
+  background: linear-gradient(160deg, rgba(24, 40, 64, .82), rgba(10, 18, 30, .9));
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 34px rgba(0,0,0,.4);
+  margin-bottom: 16px;
+}
+.card h3 { margin: 0 0 14px; font-size: 14px; color: var(--dim); letter-spacing: 1px; font-weight: 700; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn {
+  padding: 10px 18px; border-radius: 10px; border: none;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: transform .1s, filter .16s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { filter: grayscale(.5) brightness(.6); cursor: default; }
+.btn-go { background: linear-gradient(180deg, #6ee7a8, #34b26a); color: #04200f; }
+.btn-reset { background: linear-gradient(180deg, #ffb4a8, #e34234); color: #240604; }
+.btn-ghost { background: rgba(255,255,255,.1); color: var(--txt); border: 1px solid var(--line); }
+.btn-brand { background: linear-gradient(180deg, #7fe0ff, #35b6ef); color: #04121f; }
+
+input[type=text], input[type=password], textarea, select {
+  padding: 9px 12px; border-radius: 9px;
+  background: rgba(6, 12, 22, .85);
+  border: 1px solid var(--line); color: var(--txt);
+  font-size: 14px; font-family: inherit; outline: none;
+}
+input[type=text]:focus, textarea:focus { border-color: var(--brand); }
+textarea { width: 100%; min-height: 64px; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.stat-box {
+  padding: 14px 16px; border-radius: 12px;
+  background: rgba(255,255,255,.045); border: 1px solid var(--line);
+}
+.stat-box b { display: block; font-size: 26px; font-weight: 800; color: #9fd8ff; }
+.stat-box span { font-size: 11px; color: var(--dim); }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 880px) { .split { grid-template-columns: 1fr; } }
+
+.teams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 760px) { .teams { grid-template-columns: repeat(2, 1fr); } }
+.tcol { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.tcol h4 { margin: 0 0 8px; font-size: 13px; display: flex; justify-content: space-between; }
+.tmem {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; padding: 3px 0; color: var(--dim);
+}
+.tmem.done { color: #8ef0a8; font-weight: 700; }
+.tmem.off { opacity: .4; text-decoration: line-through; }
+.tact {
+  font-size: 10px; padding: 1px 5px; border-radius: 5px;
+  background: rgba(255,255,255,.1); cursor: pointer; border: none; color: var(--txt);
+}
+
+.log {
+  max-height: 300px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 12.5px; font-family: ui-monospace, Consolas, monospace;
+}
+.log div { padding: 3px 6px; border-radius: 5px; background: rgba(255,255,255,.03); }
+.log .kill { color: #ffb4a8; } .log .win { color: #ffe9a8; } .log .guard { color: #cbe4ff; }
+.log .join { color: #9fd8ff; } .log .info { color: #a8e4ff; }
+
+.pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.pill.on { background: rgba(67,176,106,.22); color: #8ef0a8; }
+.pill.off { background: rgba(239,68,68,.2); color: #ffb4a8; }
+
+a.link { color: var(--brand); text-decoration: none; }
+.hint { font-size: 12px; color: var(--dim); line-height: 1.7; }
+#loginBar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="title">教师控制台 <span>飞行员打字棋 · 网页版</span></div>
+      <div class="sub">TEACHER CONSOLE</div>
+    </div>
+    <div id="loginBar">
+      <input id="tokenInput" type="password" placeholder="教师口令" style="width:150px">
+      <button id="loginBtn" class="btn btn-brand">登录</button>
+      <span id="loginState" class="pill off">未登录</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>教室概况</h3>
+    <div class="stats">
+      <div class="stat-box"><b id="sOnline">0</b><span>在线学生</span></div>
+      <div class="stat-box"><b id="sTotal">0</b><span>座位总数</span></div>
+      <div class="stat-box"><b id="sPhase">—</b><span>当前阶段</span></div>
+      <div class="stat-box"><b id="sRound">1</b><span>第几局</span></div>
+      <div class="stat-box"><b id="sElapsed">0:00</b><span>已进行</span></div>
+      <div class="stat-box"><b id="sAi">—</b><span>AI 出题</span></div>
+    </div>
+    <div class="hint" style="margin-top:14px" id="urlHint"></div>
+  </div>
+
+  <div class="card">
+    <h3>比赛控制</h3>
+    <div class="row">
+      <button id="btnStart" class="btn btn-go">▶ 开始比赛</button>
+      <button id="btnReset" class="btn btn-reset">🔁 重开一局</button>
+      <button id="btnRefresh" class="btn btn-ghost">⟳ 刷新状态</button>
+    </div>
+    <div class="hint" style="margin-top:12px">开始后学生才能打字换掷骰；重开一局会清空所有进度与代币，离线学生自动移出。</div>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h3>打字文本（学生要照着打的英文）</h3>
+      <textarea id="textArea" placeholder="输入课上要练的英文句子"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="btnText" class="btn btn-brand">设置文本</button>
+        <span class="pill" id="textState">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>连击击落机制</h3>
+      <div class="row">
+        <label class="hint">开关</label>
+        <select id="comboOn">
+          <option value="1">开启</option>
+          <option value="0">关闭</option>
+        </select>
+        <label class="hint">概率</label>
+        <input id="comboChance" type="number" min="0" max="100" step="1" style="width:80px">
+        <span class="hint">%</span>
+        <button id="btnCombo" class="btn btn-brand">应用</button>
+      </div>
+      <div class="hint" style="margin-top:12px">连对 5 个字即触发一次判定；命中则随机击落一架<b>前方</b>已起飞的敌机。改完立即生效。</div>
+      <div class="row" style="margin-top:14px">
+        <button id="btnAi" class="btn btn-ghost">测试 AI 出题</button>
+        <span id="aiResult" class="hint"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>各队进度</h3>
+    <div class="teams" id="teamsBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>实时事件</h3>
+    <div class="log" id="logBox"></div>
+  </div>
+</div>
+
+<script type="module" src="/teacher.js"></script>
+</body>
+</html>

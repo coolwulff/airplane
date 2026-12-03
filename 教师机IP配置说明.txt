@@ -1,0 +1,78 @@
+# 教师机 IP 配置说明（学生端 client.exe）
+
+## 当前写死的教师机地址
+
+10.75.22.59    端口 9000
+
+已编译进 client.exe，学生机双击即可自动连接，**不需要任何配置文件**。
+
+## 以后要换教师机 IP，三种改法（按推荐顺序）
+
+### 改法一：放 server.txt（最简单，不用重打包）
+
+在**每个学生机的 client.exe 同目录**新建一个文本文件 `server.txt`，写上：
+
+    10.75.22.59:9000
+
+也可以只写 IP（端口默认 9000）：
+
+    10.75.22.59
+
+保存为 UTF-8 即可。客户端启动第一轮就直连这个地址，
+server.txt 的优先级**高于**程序里写死的值。
+
+> 也可以放在 `C:\Users\<用户名>\server.txt`，同样生效。
+
+### 改法二：改源码常量后重新打包
+
+源码 `D:\小游戏\_src\common_patched_v2.py` 里有一行：
+
+    TEACHER_IP = '10.75.22.59'
+    TEACHER_PORT = 9000
+
+改掉 IP 后，依次执行（要用 Python 3.7）：
+
+    C:\Users\myy\.conda\envs\py37\python.exe D:\小游戏\_work2\build_shim.py
+    C:\Users\myy\.conda\envs\py37\python.exe D:\小游戏\_work2\patch_v2.py
+
+产物在 `D:\小游戏\_work2\out\client_new.exe`，复制成
+`D:\小游戏\client\client.exe` 即可。
+
+### 改法三：删掉自动记住的错误地址
+
+客户端连上过某台机器后，会把地址记在
+`C:\Users\<用户名>\.flyingchess_client.json`。
+如果哪天它记错了地址（例如记成了 192.168.56.1 虚拟网卡），
+直接删掉这个文件，下次启动就回落到写死的 10.75.22.59。
+
+## 客户端连不上时怎么排查（看界面提示就能定位）
+
+启动画面底部有一行连接状态：
+
+| 界面显示 | 含义 | 怎么办 |
+|---|---|---|
+| `10.75.22.59:9000（广播）` | 收到了教师机的广播，正在连 | 正常，马上进名字输入 |
+| `10.75.22.59:9000（直连）` | 直接连写死的地址成功 | 正常 |
+| `xxx（连不上，重试中）` | 对方端口没开或被防火墙拦 | 见下面三条 |
+| `xxx（扫描）` | 广播没收到，正在逐台找 | 等几十秒，或直接用 server.txt |
+
+连不上的三个常见原因：
+
+1. **教师机没启动 server.exe**，或者启动后还没点「开始」
+   （server.exe 一打开就在 9000 端口监听了，不必等开始）
+2. **教师机 Windows 防火墙拦了**。以管理员身份在教师机运行一次：
+
+       netsh advfirewall firewall add rule name="飞行棋" dir=in action=allow protocol=TCP localport=9000
+       netsh advfirewall firewall add rule name="飞行棋UDP" dir=in action=allow protocol=UDP localport=9100
+
+3. **两台机器不在同一网段**，交换机做了 VLAN 隔离
+   （学生机 10.75.19.x、教师机 10.75.22.x 就可能跨段）。
+   跨段时广播无效，靠 server.txt 直连；若直连也不通，
+   说明中间有路由/防火墙策略，需要网管放行 9000 端口。
+
+## 怎么确认教师机自己的 IP
+
+在教师机按 Win+R 输入 `cmd`，运行 `ipconfig`，
+看「以太网」那块里的 IPv4 地址。
+不要把 `192.168.56.1`（VirtualBox 虚拟网卡）、
+`100.x.x.x`（Tailscale）当成教师机地址。

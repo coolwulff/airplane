@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>飞行员打字棋 · 网页版</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<!-- ========== 加入房间 ========== -->
+<div id="join" class="overlay">
+  <div class="join-card">
+    <div class="logo">
+      <span class="logo-1">飞行员</span><span class="logo-2">打字棋</span>
+    </div>
+    <div class="logo-sub">TYPING AIR RACE · 3D</div>
+
+    <label class="join-label">起个名字（1~5 个字）</label>
+    <input id="nameInput" class="join-input" maxlength="5" autocomplete="off"
+           autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="例如：小明">
+    <button id="joinBtn" class="btn-primary">进入教室</button>
+    <div id="joinErr" class="join-err"></div>
+    <div class="join-tip">打字越快，掷骰越多 · 打满 5 个字换一次掷骰</div>
+  </div>
+</div>
+
+<!-- ========== 主界面 HUD ========== -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="panel me-panel">
+      <div class="me-row">
+        <span id="meName" class="me-name">—</span>
+        <span id="meTeam" class="team-chip">—</span>
+      </div>
+      <div class="me-stats">
+        <div class="stat"><b id="statCoin">0</b><span>币</span></div>
+        <div class="stat"><b id="statQueue">0</b><span>次掷骰</span></div>
+        <div class="stat"><b id="statKill">0</b><span>击落</span></div>
+      </div>
+      <div class="items" id="meItems"></div>
+    </div>
+
+    <div class="panel board-panel" id="teamsPanel"></div>
+
+    <div class="panel ladder-panel">
+      <div class="panel-title">🏆 天梯榜</div>
+      <div id="ladder" class="ladder-list"><div class="ladder-empty">还没有击落记录</div></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <div class="hud-bottom">
+    <div class="typing-box">
+      <div class="typing-meta">
+        <span id="comboTag" class="combo-tag hidden"></span>
+        <span id="progTag" class="prog-tag">本轮 0/5</span>
+      </div>
+      <div id="typingText" class="typing-text"></div>
+    </div>
+  </div>
+
+  <div id="dicePop" class="dice-pop hidden"><div class="dice-face">1</div></div>
+  <div id="hintBar" class="hint-bar hidden"></div>
+</div>
+
+<!-- ========== 守护答题 ========== -->
+<div id="guard" class="overlay hidden">
+  <div class="guard-card">
+    <div class="guard-head">
+      <span class="guard-title">🛡 守护挑战</span>
+      <span id="guardTimer" class="guard-timer">30</span>
+    </div>
+    <div class="guard-body">
+      <div id="gdQuestion" class="gd-question">出题中…</div>
+      <div id="gdRps" class="gd-rps hidden">
+        <div class="gd-rps-vs">
+          <div class="gd-fighter">
+            <div class="gd-fist" id="gdMine">❔</div>
+            <div class="gd-who">你</div>
+          </div>
+          <div class="gd-vs">VS</div>
+          <div class="gd-fighter">
+            <div class="gd-fist" id="gdEnemy">❔</div>
+            <div class="gd-who" id="gdEnemyName">对手</div>
+          </div>
+        </div>
+        <div id="gdRpsResult" class="gd-rps-result"></div>
+      </div>
+    </div>
+    <div id="gdAnswerRow" class="guard-actions">
+      <button class="btn-answer btn-true" data-ans="true">✔ 对</button>
+      <button class="btn-answer btn-false" data-ans="false">✘ 错</button>
+    </div>
+    <div id="gdPickRow" class="guard-actions hidden">
+      <button class="btn-pick" data-pick="0">✊ 石头</button>
+      <button class="btn-pick" data-pick="1">✌ 剪刀</button>
+      <button class="btn-pick" data-pick="2">🖐 布</button>
+    </div>
+    <div id="gdEnd" class="guard-end hidden"></div>
+  </div>
+</div>
+
+<!-- ========== 获胜 ========== -->
+<div id="winOverlay" class="overlay hidden">
+  <div class="win-card">
+    <div class="win-title">🏆 比赛结束</div>
+    <div id="winTeam" class="win-team">—</div>
+    <div id="winMembers" class="win-members"></div>
+    <div id="winStats" class="win-stats"></div>
+  </div>
+</div>
+
+<div id="connBar" class="conn-bar hidden">连接已断开，正在重连…</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

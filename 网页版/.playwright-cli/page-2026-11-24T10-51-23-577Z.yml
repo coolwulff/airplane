@@ -1,0 +1,7 @@
+- generic [ref=e5]:
+  - generic [ref=e6]: 飞行员打字棋
+  - generic [ref=e7]: TYPING AIR RACE · 3D
+  - generic [ref=e8]: 起个名字（1~5 个字）
+  - textbox "例如：小明" [active] [ref=e9]
+  - button "进入教室" [ref=e10] [cursor=pointer]
+  - generic [ref=e12]: 打字越快，掷骰越多 · 打满 5 个字换一次掷骰

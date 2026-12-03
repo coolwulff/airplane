@@ -1,0 +1,26 @@
+{
+  "name": "feixingqi-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "打字游戏之飞行棋 · 网页版（Three.js 3D + Node 权威服务端）",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/rules.test.js && node test/e2e.test.js",
+    "test:rules": "node test/rules.test.js",
+    "test:e2e": "node test/e2e.test.js",
+    "test:ui": "node test/gd.mjs && node test/win.mjs",
+    "shot": "node test/shot.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "three": "^0.169.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}
