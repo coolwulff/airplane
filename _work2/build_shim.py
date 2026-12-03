@@ -73,11 +73,9 @@ def extract_module_data(exe_path, modname='common'):
     _t, mpos, mlen = hit[0][1]
     return zlib.decompress(raw[mpos:mpos + mlen])
 
-
 def load_orig_code():
     """原版 common 的 module code。"""
     return load_orig_code2(ORIG_EXE, 'common')
-
 
 def load_orig_code2(exe_path, modname='common'):
     """从 exe 提取指定模块的 module code。
@@ -96,7 +94,6 @@ def load_orig_code2(exe_path, modname='common'):
     raise RuntimeError('cannot load %s code object from %s'
                        % (modname, exe_path))
 
-
 def replace_py37(co, old, new):
     """3.7 无 co.replace，手工重建 CodeType。"""
     consts = []
@@ -112,7 +109,6 @@ def replace_py37(co, old, new):
         co.co_flags, co.co_code, tuple(consts), co.co_names, co.co_varnames,
         co.co_filename, co.co_name, co.co_firstlineno, co.co_lnotab,
         co.co_freevars, co.co_cellvars)
-
 
 def main():
     src = open(SHIM_SRC, encoding='utf-8').read()

@@ -58,10 +58,8 @@ sys.modules['__main__'] = smain
 
 fonts = bv.Fonts()
 
-
 def _send(c, m):
     pass
-
 
 def _bcast(m):
     pass

@@ -23,7 +23,6 @@ OUT_DIR = r'D:/小游戏/_work2/out'
 COMMON_SHIM = r'D:/小游戏/_work2/common_new.marshalled'
 BOARDVIEW_SRC = r'D:/小游戏/_src/boardview_fixed.py'
 
-
 def build_codes():
     # common：shim（由 build_shim.py 生成并在 test_v2.py 中验证过）
     raw = open(COMMON_SHIM, 'rb').read()
@@ -40,7 +39,6 @@ def build_codes():
         co2 = compile(src, 'boardview.py', 'exec')
         codes['boardview'] = marshal.dumps(co2)
     return codes
-
 
 def parse_carchive(data):
     cpos = data.rfind(MAGIC)
@@ -59,7 +57,6 @@ def parse_carchive(data):
     return dict(cpos=cpos, astart=astart, pkg_len=pkg_len, toc_off=toc_off,
                 toc_len=toc_len, pyvers=pyvers, pylib=pylib, entries=entries,
                 toc_data=toc_data)
-
 
 def patch_pyz(pyz_data, codes):
     assert pyz_data[:4] == b'PYZ\0', pyz_data[:4]
@@ -94,7 +91,6 @@ def patch_pyz(pyz_data, codes):
             opos, oln = otoc[n][1], otoc[n][2]
             assert out[p_:p_ + ln] == pyz_data[opos:opos + oln], n
     return out
-
 
 def patch_exe(src_exe, dst_exe, codes):
     data = open(src_exe, 'rb').read()
@@ -144,7 +140,6 @@ def patch_exe(src_exe, dst_exe, codes):
     with open(dst_exe, 'wb') as f:
         f.write(out)
     print('  OK: %s (%d bytes)' % (dst_exe, len(out)))
-
 
 def main():
     codes = build_codes()
