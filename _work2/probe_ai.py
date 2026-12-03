@@ -26,7 +26,6 @@ SYS = (
     '真假各约一半，随机决定。'
 )
 
-
 def ask(n, timeout=8):
     body = {
         'model': MODEL,

@@ -10,7 +10,6 @@ MAGIC = b'MEI\014\013\012\013\016'
 COOKIE = struct.Struct('!8sIIII64s')
 ENTRY = struct.Struct('!IIIIBc')
 
-
 def parse(exe_path):
     data = open(exe_path, 'rb').read()
     cpos = data.rfind(MAGIC)
@@ -25,7 +24,6 @@ def parse(exe_path):
         entries.append((name, pos, clen, cflag))
         p += elen
     return data, astart, entries
-
 
 def pyz_names(exe_path):
     data, astart, entries = parse(exe_path)
