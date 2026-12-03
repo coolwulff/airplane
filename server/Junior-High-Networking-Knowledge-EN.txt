@@ -1,0 +1,7 @@
+Basic Computer Networking Knowledge for Junior High
+1. What Is a Computer Network
+A computer network connects computers, phones and other devices in
+ different places through communication lines and
+devices, so they can share data and resources. The most typical
+network is the Internet, which links billions of devices
+worldwide.
