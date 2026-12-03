@@ -1,2 +1,1 @@
-# -*- coding: utf-8 -*-
-FILE_REFERENCE_TEST
+@D:/小游戏/_work2/_tmp_common_patched_v2_content.txt
