@@ -32,6 +32,7 @@ import build_shim as B
 co = B.load_orig_code2(r'D:/小游戏/_backup_exe_20261123/client.exe.orig',
                        'client')
 
+
 def walk(c, path=''):
     yield path + c.co_name, c
     for k in c.co_consts:

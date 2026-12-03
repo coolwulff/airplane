@@ -80,8 +80,10 @@ class FakeConn:
 
 sent = []
 
+
 def _send(conn, obj):
     sent.append(obj)
+
 
 def _bcast(obj):
     pass
@@ -97,6 +99,7 @@ p = main.Player(1, '甲', 'red', 0)
 p.conn = conn
 p.connected = True
 core.players[1] = p
+
 
 def hits(n, now=1.0):
     """模拟客户端上报「又打对了 n 个字」。"""

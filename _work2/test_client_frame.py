@@ -84,6 +84,7 @@ print('[6] ClientApp 已建，shop_rects=%r' % getattr(app, 'shop_rects', '缺')
 DICE_H = C.DICE_H
 ITEMS = ['speed', 'magnet', 'shield']
 
+
 def make_state(pid, coin, items, fx='', ft=0, extra_fx=None):
     planes = []
     ex = {}
@@ -100,6 +101,7 @@ def make_state(pid, coin, items, fx='', ft=0, extra_fx=None):
             ex[str(k)] = {'c': 0, 'it': {}, 'f': v, 'ft': 0.9}
     return {'t': 'state', 'ph': 'play', 'el': 3.0, 'rate': 1.0,
             'planes': planes, 'win': None, 'rd': 1, 'ex': ex}
+
 
 def draw_all(tag, now):
     """跑一遍真实绘制链路，异常全打印。"""
