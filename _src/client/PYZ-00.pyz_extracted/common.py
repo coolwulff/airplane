@@ -139,7 +139,7 @@ def cam_center_for(app, now=None):
 def clamp_cam(cx, cy):
     """把摄像机中心限制在可显示范围内，返回 (cx, cy, sub_topleft_x, sub_topleft_y)。
     可显示范围 = 预缩放大图 [CAM_BOARD] 内切一个 VIEW_W×VIEW_H 视口。
-    图不够大时（CAM_BOARD < VIEW_*）：居中并补黑边。
+    图不够大时（CAM_BOARD < VIEW_*)：居中并补黑边。
     """
     big = CAM_BOARD
     vw, vh = min(VIEW_W, big), min(VIEW_H, big)
@@ -366,9 +366,11 @@ def pos_coord(team, pos):
         return RUNWAY[team][pos - RING_N]
     return CENTER
 
+
 def cell_team(idx):
     """环格下标 idx 的颜色。"""
     return RING_COLORS[idx]
+
 
 def compute_move(pos, steps, team=None):
     """从 pos 前进 steps 步（终点 pos=POS_DONE 需正好到达，多余步数反弹回退）。

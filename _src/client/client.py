@@ -205,6 +205,7 @@ class Scanner:
         except Exception:
             return
 
+
 def unicast_probe(local_ip, port=C.TCP_PORT, max_hosts=32, state=None):
     """探测本网段主机（广播被屏蔽时的慢路径）。
     v8：增量化——每帧最多探测 1 台主机（约 0.08s），跨帧续跑不阻塞界面；
