@@ -44,6 +44,7 @@ cli.handle_msg = pseudo_main.handle_msg
 
 FAIL = []
 
+
 def check(tag, cond, extra=''):
     print('  %-46s %s %s' % (tag, 'OK' if cond else '<<< FAIL', extra))
     if not cond:
@@ -51,6 +52,7 @@ def check(tag, cond, extra=''):
 
 
 TEXT = 'abcdefghijklmnopqrstuvwxyz'
+
 
 def welcome_msg():
     return {'t': 'welcome', 'ok': True, 'pid': 1, 'name': 'test', 'team': 'red',
