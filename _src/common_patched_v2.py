@@ -581,6 +581,15 @@ def _patch_server_rules(main):
             rec.append(dict(meta))
         self._fc_fx[p.pid] = rec
 
+    def _strike_fx(self, attacker, target, source=None):
+        if source is None:
+            source = (attacker.plane.get('x'), attacker.plane.get('y'))
+        impact = (target.plane.get('x'), target.plane.get('y'))
+        flight = STRIKE_FLIGHT if None not in source + impact else 0.0
+        _set_fx(self, attacker, 'strike', COMBO_KILL_FX_DUR, at=source,
+                meta={'target': impact} if flight else None)
+        return impact, flight
+
     SC._set_fx = _set_fx      # 挂到类上：测试与其它补丁均可直接调用
     SC._fc_coin_get = _coin
     SC._fc_items_get = _items
@@ -1026,12 +1035,7 @@ def _patch_server_rules(main):
     def _fc_knock_to_base(self, victim, killer, now):
         """把 victim 打回停机坪（复用击落的特效与凶手名）。"""
         try:
-            oc = None
-            try:
-                from common import pos_coord as _pc
-                oc = _pc(victim.team, victim.plane.get('pos') or 0)
-            except Exception:
-                oc = None
+            impact, flight = _strike_fx(self, killer, victim)
             victim.done = False
             victim.plane['ph'] = 'base'
             victim.plane['pos'] = None
@@ -1040,11 +1044,12 @@ def _patch_server_rules(main):
                 victim.plane['x'], victim.plane['y'] = bx, by
             except Exception:
                 pass
-            at = {'x': oc[0], 'y': oc[1]} if oc else None
-            _set_fx(self, victim, 'down', FX_DUR.get('down', 1.5), at=at)
+            duration = FX_DUR['down'] + flight
+            _set_fx(self, victim, 'down', duration, at=impact,
+                    meta={'delay': flight} if flight else None)
             try:
                 self._fc_kill_by[victim.pid] = killer.pid
-                self._fc_kill_until[victim.pid] = FX_DUR.get('down', 1.5)
+                self._fc_kill_until[victim.pid] = duration
             except Exception:
                 pass
             try:
@@ -1361,7 +1366,12 @@ def _patch_server_rules(main):
                     killed.append(q)
 
                 if killed:
+                    source = (seg.get('fx'), seg.get('fy'))
+                    if None in source:
+                        source = (p.plane['x'], p.plane['y'])
+                    _, flight = _strike_fx(self, p, killed[0], source)
                     for q in killed:
+                        hit_at = (q.plane['x'], q.plane['y'])
                         q.act = None
                         q.plane['ph'] = 'base'
                         q.plane['pos'] = None
@@ -1371,7 +1381,8 @@ def _patch_server_rules(main):
                                                     q.plane['x'], q.plane['y'],
                                                     bx, by, 400)],
                                  'i': 0, 'prog': 0.0}
-                        _set_fx(self, q, 'hit', 1.0)
+                        _set_fx(self, q, 'hit', FX_DUR['hit'] + flight, at=hit_at,
+                                meta={'delay': flight} if flight else None)
                     # B2：击落得代币
                     _set_coin(self, p, _coin(self, p) + COIN_PER_KILL * len(killed))
                     _set_fx(self, p, 'kill', 1.0)
@@ -1624,11 +1635,7 @@ def _patch_server_rules(main):
         if not cands:
             return None
         q = _r.choice(cands)
-        source = (p.plane.get('x'), p.plane.get('y'))
-        impact = (q.plane.get('x'), q.plane.get('y'))
-        flight = STRIKE_FLIGHT if None not in source + impact else 0.0
-        _set_fx(self, p, 'strike', COMBO_KILL_FX_DUR, at=source,
-                meta={'target': impact} if flight else None)
+        impact, flight = _strike_fx(self, p, q)
         qi = _items(self, q)
         if qi.get('shield', 0) > 0:
             qi['shield'] -= 1
@@ -3832,9 +3839,15 @@ def _draw_strike_bolt(screen, x, y, tx, ty, progress):
             pygame.draw.line(screen, (185, 68, 20), points[i], points[i + 1], 3 + i)
             pygame.draw.line(screen, (255, 196, 76), points[i], points[i + 1], 1 + i // 2)
     bx, by = points[-1]
-    pygame.draw.circle(screen, (226, 89, 21), (bx, by), 10)
-    pygame.draw.polygon(screen, (255, 248, 191),
-                        [(bx - 8, by), (bx, by - 8), (bx + 8, by), (bx, by + 8)])
+    dx = tx - x
+    dy = ty - y - lift * math.pi * math.cos(math.pi * progress)
+    length = math.hypot(dx, dy)
+    ux, uy = (dx / length, dy / length) if length else (0.0, -1.0)
+    tail = (int(bx - 11 * ux), int(by - 11 * uy))
+    tip = (int(bx + 6 * ux), int(by + 6 * uy))
+    pygame.draw.line(screen, (226, 89, 21), tail, tip, 10)
+    pygame.draw.line(screen, (255, 198, 72), tail, tip, 6)
+    pygame.draw.circle(screen, (255, 248, 191), tip, 3)
 
 
 def _draw_fx(screen, fonts, app, now, to_view):
